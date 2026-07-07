@@ -1,0 +1,10 @@
+# Install torch from the CUDA 12.8 wheel index for RTX 5090 (sm_120):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+torch
+transformers
+datasets
+numpy
+tqdm
+matplotlib
+pytest
+python-dotenv
