@@ -54,10 +54,28 @@ def build_lora_model(config: TrainConfig, device: torch.device):
     return model.to(device)
 
 
+def save_adapter(model: torch.nn.Module, path: str) -> None:
+    """Save only the trainable (LoRA + classifier) weights to ``path``.
+
+    This keeps the artifact small: the frozen DistilBERT backbone is not
+    stored, only the parameters that received gradients.
+    """
+    import os
+
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    state = {
+        name: param.detach().cpu()
+        for name, param in model.named_parameters()
+        if param.requires_grad
+    }
+    torch.save(state, path)
+
+
 def train_lora(
     config: TrainConfig,
     device: Optional[torch.device] = None,
     verbose: bool = True,
+    save_adapter_path: Optional[str] = None,
 ) -> TrainResult:
     """Fine-tune with LoRA and return before/after metrics plus cost stats."""
     if device is None:
@@ -135,6 +153,11 @@ def train_lora(
         peak_mem_mb = 0.0
 
     final_acc = val_history[-1] if val_history else baseline_acc
+
+    if save_adapter_path is not None:
+        save_adapter(model, save_adapter_path)
+        if verbose:
+            print(f"[rank {config.rank}] saved adapter weights to {save_adapter_path}")
 
     return TrainResult(
         rank=config.rank,

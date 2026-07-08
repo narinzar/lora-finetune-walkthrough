@@ -63,7 +63,7 @@ def build_datasets(config: DataConfig):
     """
     from datasets import load_dataset
 
-    raw = load_dataset("glue", "sst2")
+    raw = load_dataset("nyu-mll/glue", "sst2")
     train_raw = raw["train"].shuffle(seed=config.seed).select(
         range(min(config.train_size, len(raw["train"])))
     )

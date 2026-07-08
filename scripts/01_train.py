@@ -44,7 +44,9 @@ def main() -> None:
         batch_size=args.batch_size,
     )
 
-    result = train_lora(config)
+    os.makedirs(OUTPUTS_DIR, exist_ok=True)
+    adapter_path = os.path.join(OUTPUTS_DIR, "lora_adapter.pt")
+    result = train_lora(config, save_adapter_path=adapter_path)
 
     print("\n=== summary ===")
     print(f"rank:                {result.rank}")

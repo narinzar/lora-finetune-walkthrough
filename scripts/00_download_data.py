@@ -18,7 +18,7 @@ def main() -> None:
     from datasets import load_dataset
 
     print("Downloading GLUE SST-2 ...")
-    raw = load_dataset("glue", "sst2")
+    raw = load_dataset("nyu-mll/glue", "sst2")
     print(
         f"  train={len(raw['train'])} "
         f"validation={len(raw['validation'])} "
